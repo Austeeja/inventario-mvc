@@ -82,6 +82,15 @@ const App = (() => {
         t.show();
     }
 
+    /** Guarda un aviso para mostrarlo en la siguiente página (útil antes de redirigir). */
+    function toastNext(message, type = 'success') {
+        try {
+            const queue = JSON.parse(sessionStorage.getItem('pendingToasts') || '[]');
+            queue.push({ message, type });
+            sessionStorage.setItem('pendingToasts', JSON.stringify(queue));
+        } catch { toast(message, type); }
+    }
+
     function confirmDialog(message, { title = 'Confirmar', confirmText = 'Confirmar', variant = 'danger', html = false } = {}) {
         return new Promise(resolve => {
             const modalEl = document.getElementById('confirmModal');
@@ -379,6 +388,13 @@ const App = (() => {
     //  Tema claro/oscuro guardado en cookie (vía Fetch)
     // ---------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', () => {
+        // Avisos pendientes de la página anterior (ver toastNext).
+        try {
+            const pending = JSON.parse(sessionStorage.getItem('pendingToasts') || '[]');
+            sessionStorage.removeItem('pendingToasts');
+            pending.forEach(t => toast(t.message, t.type));
+        } catch { /* sessionStorage no disponible */ }
+
         const btn = document.getElementById('themeToggle');
         btn?.addEventListener('click', async () => {
             try {
@@ -393,7 +409,7 @@ const App = (() => {
     });
 
     return {
-        url, api, ApiError, toast, confirmDialog, escapeHtml, qty, money, date, debounce, badge, activeBadge, typeBadge,
+        url, api, ApiError, toast, toastNext, confirmDialog, escapeHtml, qty, money, date, debounce, badge, activeBadge, typeBadge,
         formToObject, fillForm, clearErrors, showErrors, setBusy, renderPagination, CrudPage, rowActions,
     };
 })();

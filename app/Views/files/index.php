@@ -74,4 +74,26 @@ App\Core\View::script('js/files.js');
         <?php endif; ?>
     </div>
 </div>
+
+<?php if (can('archivos.carpetas')): ?>
+<div class="modal fade" id="folderModal" tabindex="-1" aria-labelledby="folderModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="folderForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="folderModalTitle"><i class="bi bi-folder-plus me-1"></i>Nueva carpeta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="folderName">Nombre</label>
+                <input type="text" class="form-control" id="folderName" name="name" maxlength="120" required autocomplete="off">
+                <div class="form-text">Se creará dentro de <span class="text-mono" id="folderParent">/</span>.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Crear</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 <?php endif; ?>
