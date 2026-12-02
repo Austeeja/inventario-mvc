@@ -57,7 +57,8 @@ final class Response
 
     private static function downloadHeaders(string $filename, string $mime, int $length): void
     {
-        $safe = preg_replace('/[^\w.\- ]+/u', '_', $filename) ?: 'archivo';
+        // filename="" solo admite ASCII; el nombre real (con acentos) va en filename* (RFC 6266).
+        $safe = preg_replace('/[^A-Za-z0-9._\- ()]+/', '_', $filename) ?: 'archivo';
         header('Content-Type: ' . $mime);
         header('Content-Disposition: attachment; filename="' . $safe . '"; filename*=UTF-8\'\'' . rawurlencode($filename));
         header('Content-Length: ' . $length);

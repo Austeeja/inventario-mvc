@@ -103,15 +103,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('refresh').addEventListener('click', () => load());
 
-    document.getElementById('newFolder')?.addEventListener('click', async () => {
-        const name = prompt('Nombre de la nueva carpeta:');
-        if (!name) return;
-        try {
-            const res = await App.api('api/archivos/carpeta', { method: 'POST', body: { path, name } });
-            App.toast(res.message);
-            load();
-        } catch (err) { App.toast(err.errors?.name || err.message, 'danger'); }
-    });
+    // ---- Nueva carpeta (ventana modal) ----
+    const folderModalEl = document.getElementById('folderModal');
+    if (folderModalEl) {
+        const folderModal = bootstrap.Modal.getOrCreateInstance(folderModalEl);
+        const folderForm = document.getElementById('folderForm');
+        const folderInput = document.getElementById('folderName');
+
+        document.getElementById('newFolder').addEventListener('click', () => {
+            folderForm.reset();
+            App.clearErrors(folderForm);
+            document.getElementById('folderParent').textContent = '/' + path;
+            folderModal.show();
+        });
+        folderModalEl.addEventListener('shown.bs.modal', () => folderInput.focus());
+
+        folderForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const name = folderInput.value.trim();
+            if (!name) { App.showErrors(folderForm, { name: 'Escribe el nombre de la carpeta.' }); return; }
+            const btn = folderForm.querySelector('[type="submit"]');
+            App.setBusy(btn, true, 'Creando…');
+            try {
+                const res = await App.api('api/archivos/carpeta', { method: 'POST', body: { path, name } });
+                folderModal.hide();
+                App.toast(res.message);
+                load();
+            } catch (err) {
+                // 422 trae errores por campo; 409 (ya existe, nombre inválido) se muestra en el mismo campo.
+                App.showErrors(folderForm, err.errors && Object.keys(err.errors).length ? err.errors : { name: err.message });
+            } finally {
+                App.setBusy(btn, false);
+            }
+        });
+    }
 
     // ---- Carga de archivos con arrastrar y soltar + progreso (XMLHttpRequest para medir avance) ----
     const form = document.getElementById('uploadForm');

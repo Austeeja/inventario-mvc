@@ -149,12 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const fd = new FormData();
         fd.append('path', `movimientos/${folio}`);
         [...input.files].forEach(f => fd.append('files[]', f));
+        // Los avisos se muestran en la página del movimiento (se redirige justo después).
         try {
             const res = await App.api('api/archivos/subir', { method: 'POST', body: fd });
-            if (res.errors?.length) App.toast(res.errors.join(' · '), 'warning');
+            if (res.message) App.toastNext(`Evidencias: ${res.message}`);
+            if (res.errors?.length) App.toastNext('Algunas evidencias no se subieron: ' + res.errors.join(' · '), 'warning');
         } catch (e) {
             // El movimiento ya se registró; solo se avisa del problema con las evidencias.
-            alert('El movimiento se registró, pero no se pudieron subir las evidencias: ' + e.message);
+            const reasons = Array.isArray(e.errors) && e.errors.length ? e.errors.join(' · ') : e.message;
+            App.toastNext('El movimiento se registró, pero no se pudieron subir las evidencias: ' + reasons, 'danger');
         }
     }
 
