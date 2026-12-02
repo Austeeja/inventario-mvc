@@ -1,0 +1,111 @@
+/* =====================================================================
+   Estilos del sistema (complementan Bootstrap 5.3)
+   ===================================================================== */
+:root {
+    --app-sidebar-w: 250px;
+    --app-sidebar-bg: #14213d;
+    --app-sidebar-fg: #c9d3e6;
+    --app-accent: #2f6fed;
+}
+
+body { min-height: 100vh; background: var(--bs-tertiary-bg); }
+
+/* ---- Estructura ---- */
+.app-shell { display: flex; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-content { flex: 1; padding: 1.5rem; }
+.app-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;
+    padding: .75rem 1.5rem; font-size: .8rem; border-top: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+}
+
+/* ---- Barra lateral ---- */
+.app-sidebar { background: var(--app-sidebar-bg); color: var(--app-sidebar-fg); }
+@media (min-width: 992px) {
+    .app-sidebar.offcanvas-lg {
+        width: var(--app-sidebar-w); flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+        /* Bootstrap pone el fondo transparente (!important) en .offcanvas-lg de escritorio */
+        background-color: var(--app-sidebar-bg) !important;
+    }
+}
+@media (max-width: 991.98px) {
+    .app-sidebar { --bs-offcanvas-width: var(--app-sidebar-w); --bs-offcanvas-bg: var(--app-sidebar-bg); }
+}
+.app-sidebar .offcanvas-header { min-height: 60px; }
+.app-brand {
+    display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem;
+}
+.app-brand i { color: #7fb0ff; font-size: 1.4rem; }
+.app-nav { padding: .75rem .5rem 1.5rem; width: 100%; }
+.app-nav-section {
+    text-transform: uppercase; font-size: .68rem; letter-spacing: .08em; opacity: .55; margin: 1rem .75rem .35rem;
+}
+.app-nav-link {
+    display: flex; align-items: center; gap: .7rem; padding: .55rem .75rem; border-radius: .5rem;
+    color: var(--app-sidebar-fg); text-decoration: none; font-size: .92rem; transition: background .15s, color .15s;
+}
+.app-nav-link i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.app-nav-link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.app-nav-link.active { background: var(--app-accent); color: #fff; box-shadow: 0 4px 12px rgba(47, 111, 237, .35); }
+
+/* ---- Barra superior ---- */
+.app-topbar {
+    position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: .75rem;
+    min-height: 60px; padding: .5rem 1.5rem; background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color);
+}
+.app-title { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.avatar {
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--app-accent); color: #fff; font-weight: 600; font-size: .8rem;
+}
+
+/* ---- Componentes ---- */
+.card { border-radius: .75rem; border-color: var(--bs-border-color-translucent); }
+.card-header { background: transparent; font-weight: 600; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); white-space: nowrap; }
+.table-actions { width: 1%; white-space: nowrap; text-align: end; }
+.stat-card { position: relative; overflow: hidden; }
+.stat-card .stat-icon {
+    width: 48px; height: 48px; border-radius: .75rem; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.stat-card .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.page-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.filter-bar .form-control, .filter-bar .form-select { min-width: 160px; }
+.text-mono { font-family: var(--bs-font-monospace); font-size: .85em; }
+.min-w-0 { min-width: 0; }
+
+/* Explorador de archivos */
+.file-row { cursor: default; }
+.file-row .file-name { cursor: pointer; }
+.file-icon { font-size: 1.3rem; }
+.dropzone {
+    border: 2px dashed var(--bs-border-color); border-radius: .75rem; padding: 1.25rem; text-align: center;
+    color: var(--bs-secondary-color); transition: border-color .15s, background .15s;
+}
+.dropzone.dragover { border-color: var(--app-accent); background: rgba(47, 111, 237, .06); }
+
+/* Captura de movimientos */
+.items-table input, .items-table select { min-width: 90px; }
+.items-table .product-select { min-width: 240px; }
+
+/* ---- Pantallas de acceso ---- */
+.auth-body {
+    background: radial-gradient(circle at 20% 20%, #2f6fed33, transparent 40%),
+                radial-gradient(circle at 80% 80%, #14213d55, transparent 45%), var(--bs-tertiary-bg);
+}
+.auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.auth-card { width: 100%; max-width: 440px; border-radius: 1rem; }
+.auth-logo {
+    width: 64px; height: 64px; margin: 0 auto .75rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2f6fed, #14213d); color: #fff; font-size: 2rem;
+}
+
+/* ---- Impresión ---- */
+@media print {
+    .app-sidebar, .app-topbar, .app-footer, .no-print, .toast-container { display: none !important; }
+    .app-content { padding: 0; }
+    body { background: #fff; }
+}

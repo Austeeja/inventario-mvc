@@ -1,0 +1,15 @@
+# Si el servidor apunta a la raíz del proyecto (p. ej. htdocs/inventario),
+# todas las peticiones se envían a la carpeta pública.
+# Lo ideal en producción es configurar el DocumentRoot directamente en /public.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Protección adicional de archivos sensibles.
+<FilesMatch "^(\.env.*|composer\.(json|lock)|phpunit\.xml.*|.*\.sql|.*\.md)$">
+    Require all denied
+</FilesMatch>

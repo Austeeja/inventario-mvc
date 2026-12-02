@@ -1,0 +1,37 @@
+# Publicación en el servidor web por FTP (manual, desde la pestaña Actions).
+# Requiere los secretos del repositorio: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD y FTP_SERVER_DIR.
+# El archivo .env NO se sube: créalo una sola vez directamente en el servidor.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, ftp, zip, gd
+
+      - name: Dependencias de producción
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            tests/**
+            .env
+            storage/logs/*.log
+            phpunit.xml

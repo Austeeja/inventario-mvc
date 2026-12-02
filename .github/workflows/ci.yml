@@ -1,0 +1,61 @@
+# Flujo de verificación: se ejecuta en cada push y pull request.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: inventario_db
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql, mbstring, ftp, zip, gd, intl
+          coverage: none
+
+      - name: Validar composer.json
+        run: composer validate --strict
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Revisar sintaxis PHP
+        run: find app routes public database tests -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Pruebas unitarias
+        run: vendor/bin/phpunit
+
+      - name: Crear .env de prueba
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=root/' .env
+
+      - name: Instalar esquema y datos de ejemplo en MySQL
+        run: php database/install.php
+
+      - name: Prueba de humo (servidor embebido)
+        run: |
+          php -S 127.0.0.1:8000 -t public public/index.php > /tmp/server.log 2>&1 &
+          sleep 2
+          curl -fsS http://127.0.0.1:8000/login | grep -q "Iniciar sesión"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/)" = "302"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:8000/api/productos)" = "401"
